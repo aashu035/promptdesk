@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+}
+
+// ─── Users ───────────────────────────────────────────────────────────────────
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  avatarUrl String?
+  role      Role      @default(MEMBER)
+  prompts   Prompt[]
+  evalRuns  EvalRun[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([createdAt])
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+// ─── Prompts ─────────────────────────────────────────────────────────────────
+
+model Prompt {
+  id          String          @id @default(cuid())
+  name        String
+  description String?
+  content     String          @db.Text
+  variables   Json            @default("[]")
+  model       String          @default("gemini-2.0-flash")
+  temperature Float           @default(0.7)
+  maxTokens   Int             @default(1024)
+  tags        String[]        @default([])
+  category    String?
+  isFavorite  Boolean         @default(false)
+  versions    PromptVersion[]
+  evalRuns    EvalRun[]
+  userId      String
+  user        User            @relation(fields: [userId], references: [id])
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  deletedAt   DateTime?
+
+  @@index([userId, deletedAt, createdAt])
+  @@index([category])
+}
+
+model PromptVersion {
+  id          String   @id @default(cuid())
+  version     Int
+  content     String   @db.Text
+  variables   Json     @default("[]")
+  model       String
+  temperature Float
+  maxTokens   Int
+  changelog   String?
+  promptId    String
+  prompt      Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([promptId, version])
+  @@index([promptId])
+}
+
+// ─── Evaluations ─────────────────────────────────────────────────────────────
+
+model EvalRun {
+  id           String       @id @default(cuid())
+  name         String
+  status       EvalStatus   @default(PENDING)
+  promptId     String
+  prompt       Prompt       @relation(fields: [promptId], references: [id])
+  userId       String
+  user         User         @relation(fields: [userId], references: [id])
+  testCases    TestCase[]
+  results      EvalResult[]
+  totalTokens  Int          @default(0)
+  avgLatencyMs Float        @default(0)
+  avgScore     Float        @default(0)
+  createdAt    DateTime     @default(now())
+  completedAt  DateTime?
+
+  @@index([promptId])
+  @@index([userId, createdAt])
+}
+
+enum EvalStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model TestCase {
+  id             String       @id @default(cuid())
+  name           String
+  input          Json
+  expectedOutput String?      @db.Text
+  evalRunId      String
+  evalRun        EvalRun      @relation(fields: [evalRunId], references: [id], onDelete: Cascade)
+  results        EvalResult[]
+
+  @@index([evalRunId])
+}
+
+model EvalResult {
+  id         String   @id @default(cuid())
+  output     String   @db.Text
+  score      Float?
+  latencyMs  Int
+  tokensUsed Int
+  error      String?
+  testCaseId String
+  testCase   TestCase @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+  evalRunId  String
+  evalRun    EvalRun  @relation(fields: [evalRunId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([evalRunId])
+  @@index([testCaseId])
+}
