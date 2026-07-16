@@ -1,56 +1,41 @@
 # Contributing to PromptDesk
 
-Thank you for your interest in contributing to PromptDesk! This document provides guidelines for contributing.
+We love your input! We want to make contributing to this project as easy and transparent as possible, whether it's:
 
-## Getting Started
+- Reporting a bug
+- Discussing the current state of the code
+- Submitting a fix
+- Proposing new features
+- Becoming a maintainer
 
-1. Fork the repository
-2. Clone your fork: `git clone https://github.com/your-username/promptdesk.git`
-3. Install dependencies: `npm install`
-4. Copy environment variables: `cp .env.example .env.local`
-5. Set up the database: `npx prisma db push`
-6. Start the dev server: `npm run dev`
+## Development Process
 
-## Development Workflow
+We use GitHub to host code, to track issues and feature requests, as well as accept pull requests.
 
-1. Create a feature branch: `git checkout -b feature/your-feature`
-2. Make your changes following the code style guidelines below
-3. Write/update tests for your changes
-4. Commit using conventional commits (see below)
-5. Push your branch and open a Pull Request
+1. Fork the repo and create your branch from `main`.
+2. If you've added code that should be tested, add tests.
+3. If you've changed APIs, update the documentation.
+4. Ensure the test suite passes (`npm run test`).
+5. Ensure your code lints (`npm run lint`).
+6. Issue that pull request!
 
-## Code Style
+## Conventional Commits
 
-- **TypeScript strict mode** — no `any` types, ever
-- **ESLint + Prettier** — run `npm run lint` before committing
-- **Component structure** — one component per file, co-locate styles
-- **Naming** — PascalCase for components, camelCase for functions/variables, kebab-case for files
+We follow the [Conventional Commits](https://www.conventionalcommits.org/) standard. Please format your commit messages accordingly:
 
-## Commit Messages
+- `feat:` A new feature
+- `fix:` A bug fix
+- `docs:` Documentation only changes
+- `style:` Changes that do not affect the meaning of the code (white-space, formatting, missing semi-colons, etc)
+- `refactor:` A code change that neither fixes a bug nor adds a feature
+- `perf:` A code change that improves performance
+- `test:` Adding missing tests or correcting existing tests
+- `chore:` Changes to the build process or auxiliary tools and libraries such as documentation generation
 
-We use [Conventional Commits](https://www.conventionalcommits.org/):
+## Report bugs using GitHub's issues
 
-```
-feat(scope): add new feature
-fix(scope): fix a bug
-docs(scope): update documentation
-style(scope): formatting changes
-refactor(scope): code restructuring
-test(scope): add or update tests
-chore(scope): maintenance tasks
-```
+We use GitHub issues to track public bugs. Report a bug by opening a new issue; it's that easy!
 
-## Pull Request Guidelines
+## License
 
-- Keep PRs focused — one feature or fix per PR
-- Include a clear description of what changed and why
-- Ensure all CI checks pass (lint, typecheck, build)
-- Add screenshots for UI changes
-- Link related issues
-
-## Reporting Issues
-
-- Use the GitHub issue templates
-- Include steps to reproduce for bugs
-- Include expected vs actual behavior
-- Add screenshots or error logs when applicable
+By contributing, you agree that your contributions will be licensed under its MIT License.
