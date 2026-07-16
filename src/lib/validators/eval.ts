@@ -10,7 +10,7 @@ export const createEvalRunSchema = z.object({
     .array(
       z.object({
         name: z.string().min(1, "Test case name is required"),
-        input: z.record(z.string()),
+        input: z.record(z.string(), z.string()),
         expectedOutput: z.string().optional(),
       })
     )
